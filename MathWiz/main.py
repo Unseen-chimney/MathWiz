@@ -4,6 +4,11 @@ Main FastAPI application.
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+
+# Load environment variables from .env so API keys are available when importing modules
+load_dotenv()
+
 from app.api.routes import router
 
 # Create FastAPI app

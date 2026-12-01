@@ -12,7 +12,8 @@ from ..services import Orchestrator, LLMService, RAGService, PDFProcessor
 router = APIRouter()
 
 # Initialize services
-llm_service = LLMService()
+# Default to Google Gemini if available (uses GEMINI_API_KEY from environment)
+llm_service = LLMService(model_name="gemini-2.0-flash")
 rag_service = RAGService()
 pdf_processor = PDFProcessor()
 orchestrator = Orchestrator(llm_service=llm_service, rag_service=rag_service)

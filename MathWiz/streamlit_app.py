@@ -82,6 +82,65 @@ if 'user_id' not in st.session_state:
     st.session_state.user_id = f"user_{datetime.now().strftime('%Y%m%d%H%M%S')}"
 if 'current_convo_id' not in st.session_state:
     st.session_state.current_convo_id = None
+if 'auto_init_done' not in st.session_state:
+    st.session_state.auto_init_done = False
+
+# Auto-initialize system on first load
+def auto_initialize_system():
+    """Automatically initialize the system with available API keys"""
+    from dotenv import load_dotenv
+    load_dotenv()
+    
+    # Check for API keys in order of priority (Gemini first since OpenRouter is out of credits)
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    openai_key = os.getenv("OPENAI_API_KEY")
+    anthropic_key = os.getenv("ANTHROPIC_API_KEY")
+    
+    model_name = None
+    api_key = None
+    
+    if gemini_key:
+        model_name = "gemini-2.0-flash"
+        api_key = gemini_key
+        st.info("🤖 Auto-initialized with Gemini (2.0-flash)")
+    elif openai_key:
+        model_name = "gpt-4"
+        api_key = openai_key
+        st.info("🤖 Auto-initialized with OpenAI (GPT-4)")
+    elif anthropic_key:
+        model_name = "claude-3-sonnet-20240229"
+        api_key = anthropic_key
+        st.info("🤖 Auto-initialized with Anthropic (Claude-3-Sonnet)")
+    else:
+        model_name = "mock"
+        st.warning("⚠️ No API keys found. Using Mock LLM for testing.")
+    
+    try:
+        llm_service = LLMService(
+            model_name=model_name,
+            api_key=api_key
+        )
+        rag_service = RAGService()
+        state_manager = StateManager()
+        
+        st.session_state.orchestrator = Orchestrator(
+            llm_service=llm_service,
+            rag_service=rag_service,
+            state_manager=state_manager
+        )
+        st.session_state.state_manager = state_manager
+        state_manager.create_or_get_user(st.session_state.user_id)
+        
+        st.success("✅ System auto-initialized successfully!")
+        return True
+    except Exception as e:
+        st.error(f"❌ Auto-initialization failed: {e}")
+        return False
+
+# Run auto-initialization once
+if not st.session_state.auto_init_done and not st.session_state.orchestrator:
+    auto_initialize_system()
+    st.session_state.auto_init_done = True
 
 # Sidebar Configuration
 with st.sidebar:
@@ -110,46 +169,17 @@ with st.sidebar:
     selected_model = st.selectbox("Model", model_options, index=0)
     
     # Advanced settings
-    with st.expander("🔧 Advanced Settings"):
+    with st.expander("� Advanced Settings"):
         temperature = st.slider("Temperature", 0.0, 1.0, 0.7, 0.1)
         max_tokens = st.slider("Max Tokens", 500, 4000, 2000, 100)
         enable_reflection = st.checkbox("Enable Reflection", value=True)
         enable_chain_of_thought = st.checkbox("Enable Chain of Thought", value=True)
     
-    # API Key input
     st.markdown("---")
-    api_key = st.text_input(
-        f"{llm_provider} API Key",
-        type="password",
-        value=os.getenv("GEMINI_API_KEY") if llm_provider == "Gemini" else "",
-        help="Your API key is stored only for this session"
-    )
-    
-    # Initialize button
-    if st.button("🚀 Initialize System"):
-        with st.spinner("Initializing MathWiz system..."):
-            try:
-                llm_service = LLMService(
-                    model_name=selected_model if llm_provider != "Mock (Testing)" else "mock",
-                    api_key=api_key if api_key else None
-                )
-                rag_service = RAGService()
-                state_manager = StateManager()
-                
-                st.session_state.orchestrator = Orchestrator(
-                    llm_service=llm_service,
-                    rag_service=rag_service,
-                    state_manager=state_manager
-                )
-                st.session_state.state_manager = state_manager
-                
-                # Create/get user in database
-                state_manager.create_or_get_user(st.session_state.user_id)
-                
-                st.success("✅ System initialized successfully!")
-                st.info(f"👤 User ID: {st.session_state.user_id}")
-            except Exception as e:
-                st.error(f"❌ Initialization failed: {e}")
+    st.info("💡 System auto-initialized from .env file")
+    if st.session_state.orchestrator:
+        st.success("✅ Ready to solve problems!")
+        st.caption(f"👤 User ID: {st.session_state.user_id}")
     
     # Agent Info
     st.markdown("---")
@@ -167,8 +197,8 @@ st.markdown('<p class="sub-header">AI-Powered Multi-Agent Math Problem Solver</p
 
 # Check if system is initialized
 if not st.session_state.orchestrator:
-    st.warning("⚠️ Please initialize the system using the sidebar configuration.")
-    st.info("👈 Set your LLM provider and API key, then click 'Initialize System'")
+    st.warning("⚠️ System is initializing... Please wait.")
+    st.info("🔄 Loading API keys from .env and setting up RAG system...")
     
     # Quick start demo
     col1, col2, col3 = st.columns(3)

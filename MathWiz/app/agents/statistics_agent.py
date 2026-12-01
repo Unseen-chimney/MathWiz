@@ -22,7 +22,11 @@ class StatisticsAgent(BaseAgent):
         self.keywords = [
             "probability", "statistics", "mean", "median", "mode",
             "variance", "standard deviation", "distribution", "sample",
-            "hypothesis", "confidence interval", "correlation"
+            "hypothesis", "confidence interval", "correlation",
+            "average", "data", "random", "chance", "likely", "odds",
+            "normal", "binomial", "poisson", "regression", "histogram",
+            "what is the mean", "what is the average", "find the median",
+            "standard dev", "std dev", "prob", "likelihood"
         ]
     
     def can_handle(self, problem: str) -> bool:
@@ -32,7 +36,7 @@ class StatisticsAgent(BaseAgent):
     
     def solve(self, problem: str, context: Dict[str, Any] = None) -> Dict[str, Any]:
         """
-        Solve a statistics problem using LLM.
+        Solve a statistics problem using RAG first, LLM as fallback.
         
         Args:
             problem: The statistics problem
@@ -41,6 +45,36 @@ class StatisticsAgent(BaseAgent):
         Returns:
             Solution dictionary
         """
+        # Try RAG first
+        if context and context.get("rag_results"):
+            rag_content = context["rag_results"]
+            if len(rag_content) > 100:
+                # Use LLM with RAG context
+                prompt = f"""You are a statistics expert. Use the textbook content below to solve the problem.
+
+Textbook Content:
+{rag_content}
+
+Problem: {problem}
+
+Provide a clear, step-by-step solution using the textbook information."""
+                
+                if self.llm_service:
+                    answer = self.llm_service.generate(prompt)
+                else:
+                    answer = f"Based on textbook content:\n\n{rag_content[:500]}..."
+                
+                return {
+                    "solution_id": str(uuid.uuid4()),
+                    "question": problem,
+                    "answer": answer,
+                    "agent": self.name,
+                    "method_source": "RAG + LLM",
+                    "confidence": 0.91,
+                    "created_at": datetime.utcnow()
+                }
+        
+        # Fallback to LLM only
         prompt = self._prepare_prompt(problem, context)
         
         if self.llm_service:

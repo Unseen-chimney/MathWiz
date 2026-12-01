@@ -32,14 +32,29 @@ class LLMService:
         try:
             if "gpt" in self.model_name.lower():
                 import openai
-                self.client = openai.OpenAI(api_key=self.api_key)
+                # Check if it's an OpenRouter key
+                if self.api_key and self.api_key.startswith("sk-or-"):
+                    self.client = openai.OpenAI(
+                        api_key=self.api_key,
+                        base_url="https://openrouter.ai/api/v1"
+                    )
+                else:
+                    self.client = openai.OpenAI(api_key=self.api_key)
             elif "claude" in self.model_name.lower():
                 import anthropic
                 self.client = anthropic.Anthropic(api_key=self.api_key)
             elif "gemini" in self.model_name.lower():
                 import google.generativeai as genai
+                # If a GEMINI API key was provided, also set GOOGLE_API_KEY env var
+                # because google.generativeai may look for that env var or ADC.
+                if self.api_key:
+                    import os as _os
+                    _os.environ.setdefault("GOOGLE_API_KEY", self.api_key)
+
                 genai.configure(api_key=self.api_key)
-                self.client = genai.GenerativeModel(self.model_name)
+                # Use gemini-2.0-flash as it's the current stable model
+                actual_model = "gemini-2.0-flash" if "gemini" in self.model_name.lower() else self.model_name
+                self.client = genai.GenerativeModel(actual_model)
         except ImportError:
             print(f"Warning: LLM client for {self.model_name} not installed")
             self.client = None

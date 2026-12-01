@@ -21,7 +21,11 @@ class CalculusAgent(BaseAgent):
         ]
         self.keywords = [
             "derivative", "integral", "limit", "differentiate", "integrate",
-            "dx", "dy", "calculus", "rate of change", "area under curve"
+            "dx", "dy", "calculus", "rate of change", "area under curve",
+            "d/dx", "∫", "lim", "tangent", "slope", "optimization",
+            "maximum", "minimum", "critical point", "inflection",
+            "find the derivative", "find derivative", "derive", "anti-derivative",
+            "second derivative", "gradient", "partial derivative"
         ]
     
     def can_handle(self, problem: str) -> bool:
@@ -31,7 +35,7 @@ class CalculusAgent(BaseAgent):
     
     def solve(self, problem: str, context: Dict[str, Any] = None) -> Dict[str, Any]:
         """
-        Solve a calculus problem using LLM with chain of thought.
+        Solve a calculus problem using RAG first, LLM as fallback.
         
         Args:
             problem: The calculus problem
@@ -40,10 +44,37 @@ class CalculusAgent(BaseAgent):
         Returns:
             Solution dictionary
         """
-        # Generate chain of thought
-        cot = self.chain_of_thought(problem, context)
+        # Try RAG first
+        if context and context.get("rag_results"):
+            rag_content = context["rag_results"]
+            if len(rag_content) > 100:
+                # Use LLM with RAG context
+                prompt = f"""You are a calculus expert. Use the textbook content below to solve the problem.
+
+Textbook Content:
+{rag_content}
+
+Problem: {problem}
+
+Provide a clear, step-by-step solution using the textbook information."""
+                
+                if self.llm_service:
+                    answer = self.llm_service.generate(prompt, max_tokens=2000, temperature=0.3)
+                else:
+                    answer = f"Based on textbook content:\n\n{rag_content[:500]}..."
+                
+                return {
+                    "solution_id": str(uuid.uuid4()),
+                    "question": problem,
+                    "answer": answer,
+                    "agent": self.name,
+                    "method_source": "RAG + LLM",
+                    "confidence": 0.93,
+                    "created_at": datetime.utcnow()
+                }
         
-        # Prepare prompt with chain of thought reasoning
+        # Fallback to LLM only
+        cot = self.chain_of_thought(problem, context)
         prompt = self._prepare_prompt_with_cot(problem, context, cot)
         
         # Use LLM to solve
