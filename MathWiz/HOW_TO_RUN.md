@@ -6,7 +6,7 @@ The easiest way to use MathWiz with a beautiful web interface:
 
 ```bash
 # 1. Navigate to project directory
-cd /Users/praisewashere/Documents/MathWiz
+cd MathWiz/MathWiz   # from the folder you cloned into
 
 # 2. Activate virtual environment
 source venv/bin/activate
@@ -36,7 +36,7 @@ The quickest way to see the system in action:
 
 ```bash
 # 1. Navigate to project directory
-cd /Users/praisewashere/Documents/MathWiz
+cd MathWiz/MathWiz   # from the folder you cloned into
 
 # 2. Activate virtual environment
 source venv/bin/activate

@@ -43,7 +43,8 @@ User Question → Orchestrator → [Question Classification]
 
 1. **Clone or navigate to the project directory**:
 ```bash
-cd /Users/praisewashere/Documents/MathWiz
+git clone https://github.com/Unseen-chimney/MathWiz.git
+cd MathWiz/MathWiz
 ```
 
 2. **Create a virtual environment**:
