@@ -30,23 +30,6 @@ Then open your browser to: **http://localhost:8501**
 
 ---
 
-## Quick Start (Demo Mode)
-
-The quickest way to see the system in action:
-
-```bash
-# 1. Navigate to project directory
-cd MathWiz/MathWiz   # from the folder you cloned into
-
-# 2. Activate virtual environment
-source venv/bin/activate
-
-# 3. Run the quickstart demo
-python quickstart.py
-```
-
-This will demonstrate the multi-agent system with mock LLM responses.
-
 ## Running the API Server
 
 To start the full FastAPI server:
@@ -132,14 +115,17 @@ curl -X POST "http://localhost:8000/api/v1/pdf/upload" \
 ```
 MathWiz/
 ├── app/
-│   ├── agents/           # Specialized math agents
-│   ├── models/           # Database models
-│   ├── services/         # Business logic
-│   └── api/              # FastAPI routes
-├── main.py              # Application entry point
-├── quickstart.py        # Quick demo script
+│   ├── agents/          # Algebra, Calculus, Statistics and General Math agents
+│   ├── api/             # FastAPI routes
+│   ├── models/          # SQLAlchemy database models
+│   ├── services/        # Orchestrator, LLM, RAG, PDF and state services
+│   └── config.py        # Settings loaded from .env
+├── textbooks/           # Calculus, College Algebra and Statistics PDFs
+├── main.py              # FastAPI entry point
+├── streamlit_app.py     # Streamlit UI
 ├── requirements.txt     # Dependencies
 ├── .env.example         # Configuration template
+├── HOW_TO_RUN.md        # This guide
 └── README.md            # Full documentation
 ```
 
