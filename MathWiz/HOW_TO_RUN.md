@@ -12,7 +12,7 @@ cd /Users/praisewashere/Documents/MathWiz
 source venv/bin/activate
 
 # 3. Set your API key (if using Gemini)
-export GEMINI_API_KEY="AIzaSyBX3yVZ8tFuiBTdK2lYfFhDObXOB655Sv8"
+export GEMINI_API_KEY="your_gemini_api_key_here"
 
 # 4. Run Streamlit app
 streamlit run streamlit_app.py
