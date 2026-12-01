@@ -152,9 +152,9 @@ print(result['answer'])
 source venv/bin/activate
 ```
 
-**Port already in use**: Change the port:
+**Port already in use**: Run on a different port with uvicorn:
 ```bash
-python main.py --port 8001
+uvicorn main:app --port 8001
 ```
 
 ## System Overview
