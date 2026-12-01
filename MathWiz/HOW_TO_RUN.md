@@ -6,13 +6,13 @@ The easiest way to use MathWiz with a beautiful web interface:
 
 ```bash
 # 1. Navigate to project directory
-cd /Users/praisewashere/Documents/MathWiz
+cd MathWiz/MathWiz   # from the folder you cloned into
 
 # 2. Activate virtual environment
 source venv/bin/activate
 
 # 3. Set your API key (if using Gemini)
-export GEMINI_API_KEY="AIzaSyBX3yVZ8tFuiBTdK2lYfFhDObXOB655Sv8"
+export GEMINI_API_KEY="your_gemini_api_key_here"
 
 # 4. Run Streamlit app
 streamlit run streamlit_app.py
@@ -29,23 +29,6 @@ Then open your browser to: **http://localhost:8501**
 - ⚙️ Live configuration (switch LLMs, adjust settings)
 
 ---
-
-## Quick Start (Demo Mode)
-
-The quickest way to see the system in action:
-
-```bash
-# 1. Navigate to project directory
-cd /Users/praisewashere/Documents/MathWiz
-
-# 2. Activate virtual environment
-source venv/bin/activate
-
-# 3. Run the quickstart demo
-python quickstart.py
-```
-
-This will demonstrate the multi-agent system with mock LLM responses.
 
 ## Running the API Server
 
@@ -132,14 +115,17 @@ curl -X POST "http://localhost:8000/api/v1/pdf/upload" \
 ```
 MathWiz/
 ├── app/
-│   ├── agents/           # Specialized math agents
-│   ├── models/           # Database models
-│   ├── services/         # Business logic
-│   └── api/              # FastAPI routes
-├── main.py              # Application entry point
-├── quickstart.py        # Quick demo script
+│   ├── agents/          # Algebra, Calculus, Statistics and General Math agents
+│   ├── api/             # FastAPI routes
+│   ├── models/          # SQLAlchemy database models
+│   ├── services/        # Orchestrator, LLM, RAG, PDF and state services
+│   └── config.py        # Settings loaded from .env
+├── textbooks/           # Calculus, College Algebra and Statistics PDFs
+├── main.py              # FastAPI entry point
+├── streamlit_app.py     # Streamlit UI
 ├── requirements.txt     # Dependencies
 ├── .env.example         # Configuration template
+├── HOW_TO_RUN.md        # This guide
 └── README.md            # Full documentation
 ```
 
@@ -166,9 +152,9 @@ print(result['answer'])
 source venv/bin/activate
 ```
 
-**Port already in use**: Change the port:
+**Port already in use**: Run on a different port with uvicorn:
 ```bash
-python main.py --port 8001
+uvicorn main:app --port 8001
 ```
 
 ## System Overview
